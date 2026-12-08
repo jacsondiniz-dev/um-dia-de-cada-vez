@@ -76,7 +76,7 @@ textarea{min-height:70px;resize:vertical}
 .hbar b{text-align:right;font-variant-numeric:tabular-nums}
 .mon li{flex-wrap:wrap}.mon .mb{flex:1 1 100%;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.mon .mb i{display:block;height:100%;background:var(--sun)}
 .daily{border-top:4px solid var(--sun)}
-#game{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;overflow:auto}#game.on{display:block}.gwrap{max-width:452px;margin:0 auto;padding:16px;position:relative;min-height:100%}.ghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:20px}.glv{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700}.gbar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.gbar i{display:block;height:100%;background:var(--sun);transition:width .4s}#gc{display:block;margin:0 auto;touch-action:none}.gover{position:absolute;inset:auto 12px 12px 12px;background:var(--card);border-radius:20px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center}
+#game{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;overflow:auto}#game.on{display:block}.gwrap{max-width:452px;margin:0 auto;padding:16px;position:relative;min-height:100%}.ghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:20px}.glv{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700}.gbar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.gbar i{display:block;height:100%;background:var(--sun);transition:width .4s}#gc,#kc{display:block;margin:0 auto;touch-action:none}.gtime{text-align:center;font-weight:700;color:var(--sun);margin:-2px 0 10px}.gpick{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px;margin:10px 0;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:17px}.gpick img{width:56px;height:56px;image-rendering:pixelated}.kpad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:6px}.kpad .btn{min-height:56px;font-size:22px;padding:0}.gover{position:absolute;inset:auto 12px 12px 12px;background:var(--card);border-radius:20px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center}
 .fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.fotos div{position:relative}.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}.fotos .x{position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:30px;min-width:30px;padding:0;font-size:18px;line-height:30px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px}
 .fam{margin:12px 0 4px;text-align:center}.fam .ft{font-size:clamp(22px,6.2vw,28px);font-weight:800;line-height:1.15;margin-bottom:10px}.fam .fs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.fam img{flex:0 0 100%;width:100%;max-height:52vh;object-fit:cover;border-radius:16px;scroll-snap-align:center}.fam.n2 img,.fam.n3 img{flex-basis:86%}.fam img.px{image-rendering:pixelated;aspect-ratio:16/9;max-height:none}
 .gear.mus{right:calc(max(5vw,16px) + 104px);min-width:44px;font-size:20px;padding:0 10px}.gear.mus.off{opacity:.6}.gear.lockb{right:calc(max(5vw,16px) + 156px);min-width:44px;padding:0 10px;font-size:17px}
@@ -195,11 +195,9 @@ function gNew(){const p=()=>{const s=GSH[Math.floor(Math.random()*GSH.length)];r
 function gFits(s,x,y){for(const[a,b]of s){const X=x+a,Y=y+b;if(X<0||Y<0||X>=GN||Y>=GN||G.b[Y][X])return false}return true}
 function gAny(s){for(let y=0;y<GN;y++)for(let x=0;x<GN;x++)if(gFits(s,x,y))return true;return false}
 function openGame(){S.game=S.game||{lines:0,best:0};G={b:[...Array(GN)].map(()=>Array(GN).fill(null)),tray:gNew(),score:0,lines:0,drag:null,flash:'',ft:0};
- let el=$('#game');if(!el){el=document.createElement('div');el.id='game';document.body.appendChild(el)}
- el.innerHTML=`<div class="gwrap"><div class="ghead"><b>🧩 Encaixa</b><button class="x" data-a="gclose" aria-label="Fechar o jogo">×</button></div>
- <div class="glv"><span id="glv"></span><span class="gbar"><i id="gbar"></i></span><span id="gsc"></span></div>
- <canvas id="gc"></canvas><p class="sub" id="gmsg" style="text-align:center;min-height:1.4em;margin:6px 0 0">Arraste as peças para o quadro. Complete linhas ou colunas.</p></div>`;
- el.classList.add('on');gSize();gDraw();gHud();
+ gShell('🧩 Encaixa',`<div class="glv"><span id="glv"></span><span class="gbar"><i id="gbar"></i></span><span id="gsc"></span></div>
+ <canvas id="gc"></canvas><p class="sub" id="gmsg" style="text-align:center;min-height:1.4em;margin:6px 0 0">Arraste as peças para o quadro. Complete linhas ou colunas.</p>`);
+ gSize();gDraw();gHud();
  const c=$('#gc');c.onpointerdown=gDown;c.onpointermove=gMove;c.onpointerup=gUp;c.onpointercancel=gUp}
 function gSize(){const c=$('#gc'),w=Math.min(window.innerWidth-32,420),dpr=window.devicePixelRatio||1;G.cs=Math.floor(w/GN);G.W=G.cs*GN;G.trayY=G.W+16;G.th=Math.floor(G.cs*2.6);G.H=G.trayY+G.th;c.style.width=G.W+'px';c.style.height=G.H+'px';c.width=G.W*dpr;c.height=G.H*dpr;G.ctx=c.getContext('2d');G.ctx.setTransform(dpr,0,0,dpr,0,0)}
 function gCell(ctx,x,y,s,col,a){ctx.globalAlpha=a||1;ctx.fillStyle=col;const r=Math.max(3,s*.18);ctx.beginPath();ctx.roundRect(x+1.5,y+1.5,s-3,s-3,r);ctx.fill();ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(x+s*.2,y+s*.16,s*.6,s*.12);ctx.globalAlpha=1}
@@ -221,8 +219,46 @@ function gClear(){const rows=[],cols=[];for(let y=0;y<GN;y++)if(G.b[y].every(Boo
 function gHud(){const L=gLevel();$('#glv').textContent='Nível '+L.lv;$('#gbar').style.width=(L.pr*100)+'%';$('#gsc').textContent=G.score+' pts'}
 function gOver(){if(!G)return;S.game.best=Math.max(S.game.best||0,G.score);gSave();const L=gLevel();const el=$('#game .gwrap');if(!el)return;
  el.insertAdjacentHTML('beforeend',`<div class="gover"><h2>Boa partida! 💛</h2><p>Você fez <b>${G.score}</b> pontos e completou <b>${G.lines}</b> ${G.lines===1?'linha':'linhas'}.</p><p class="sub">Você já está no nível ${L.lv}, com ${L.t} linhas no total. A cada minuto jogando, a vontade vai ficando mais fraca.</p><button class="btn pri full" data-a="gagain">Jogar de novo</button><button class="btn ghost full" style="margin-top:10px" data-a="gclose">Voltar</button></div>`)}
-function closeGame(){const el=$('#game');if(el){el.classList.remove('on');el.innerHTML=''}G=null}
+function closeGame(){const el=$('#game');if(el){el.classList.remove('on');el.innerHTML=''}G=null;K=null;clearInterval(gTick)}
 window.addEventListener('resize',()=>{if(G){gSize();gDraw()}});
+
+/* ---------- joguinho de empurrar caixas + escolha + tempo ---------- */
+const SOKL=[["#####", "#@$.#", "#####"], ["######", "#    #", "#@$ .#", "#    #", "######"], ["  ####", "###  #", "#@$  #", "### .#", "  ####"], ["#######", "#     #", "# $ $ #", "#@ .. #", "#######"], ["######", "#.   #", "# ## #", "# $  #", "#@ $.#", "######"], ["#######", "#.  # #", "# $   #", "#  #$ #", "#@  . #", "#######"], [" #####", " #   ###", " # $   #", "## # # #", "#.  @  #", "#  ### #", "#  $  .#", "########"], ["#########", "#   #   #", "# $ . $ #", "#  ###  #", "#. $@ . #", "#########"], [" ######", " #    #", " # $  #", "## ## #", "#  .  #", "# $ . #", "#@  $.#", "#######"], ["########", "#  .   #", "# $##$ #", "#  .   #", "# $##  #", "#@ .   #", "########"], ["########", "#      #", "# $  $ #", "#.## # #", "#   $ @#", "#  .  .#", "########"], ["#######", "#.   .#", "# $#$ #", "#  @  #", "# $#$ #", "#.   .#", "#######"], ["  ######", "  #    #", "### ## #", "# $  $ #", "#  ..  #", "#@ ##  #", "########"], ["  #####", "###   #", "#.@$  #", "### $.#", "#.##$ #", "# # . ##", "#$ *$$.#", "#   .  #", "########"]];
+const SOKMSG=['Fase concluída! Mandou bem. 💛','Isso aí! Mais uma.','Boa! Sua cabeça está focada.','Você está indo pra frente.','Muito bem! Segue assim.'];
+let K=null,gTick=null,URGE_END=0,gPassShown=false;
+function gTimeHtml(){return URGE_END?'<p class="gtime" id="gtime"></p>':''}
+function gTimeStart(){clearInterval(gTick);const f=()=>{const e=$('#gtime');if(!e||!URGE_END)return;const l=Math.max(0,Math.round((URGE_END-Date.now())/1000));
+ if(l>0)e.textContent='Faltam '+pad(Math.floor(l/60))+':'+pad(l%60)+' para a vontade passar';else{e.textContent='A vontade passou. 💪';if(!gPassShown){gPassShown=true;gPassed()}}};f();gTick=setInterval(f,1000)}
+function gPassed(){const w=$('#game .gwrap');if(!w)return;w.insertAdjacentHTML('beforeend',`<div class="gover" id="gpass"><h2>Passou! Você conseguiu, cara. 💛</h2><p>Os 15 minutos acabaram e você ficou firme. A vontade passou.</p><p class="crer" style="margin:8px 0">Agora vai pra casa.<br><b>Eu tenho orgulho de você.</b></p><button class="btn pri full" data-a="gclose">Voltar</button><button class="btn ghost full" style="margin-top:10px" data-a="gpassok">Continuar jogando</button></div>`)}
+function gShell(title,body){let el=$('#game');if(!el){el=document.createElement('div');el.id='game';document.body.appendChild(el)}
+ el.innerHTML=`<div class="gwrap"><div class="ghead"><b>${title}</b><button class="x" data-a="gclose" aria-label="Fechar o jogo">×</button></div>${gTimeHtml()}${body}</div>`;el.classList.add('on');gTimeStart()}
+function gMenu(){S.sok=S.sok||{lv:0};gShell('🎮 Bora jogar',`<p class="sub" style="margin-top:0">Escolha um joguinho. Alguns minutos jogando ajudam a vontade a passar.</p>
+ <button class="gpick" data-a="sok"><img src="bg/sok-box.png" alt=""><span><b>Empurra</b><br><span class="sub">Empurre as caixas até os corações. ${SOKL.length} fases.</span></span></button>
+ <button class="gpick" data-a="encaixa"><span style="font-size:34px;width:56px;text-align:center">🧩</span><span><b>Encaixa</b><br><span class="sub">Encaixe os blocos e complete linhas.</span></span></button>`)}
+const SIMG={};['player','box','goal','wall','floor'].forEach(n=>{const i=new Image();i.src='bg/sok-'+n+'.png';SIMG[n]=i});
+function sokOpen(i){S.sok=S.sok||{lv:0};i=Math.max(0,Math.min(i??S.sok.lv,SOKL.length-1));const rows=SOKL[i],W=Math.max(...rows.map(r=>r.length));
+ K={i,W,H:rows.length,wall:new Set(),goal:new Set(),box:new Set(),p:null,hist:[],moves:0,won:false};
+ rows.forEach((r,y)=>[...r.padEnd(W)].forEach((c,x)=>{const k=x+','+y;if(c==='#')K.wall.add(k);if('.*+'.includes(c))K.goal.add(k);if('$*'.includes(c))K.box.add(k);if('@+'.includes(c))K.p=[x,y]}));
+ const inside=new Set(),st=[K.p];while(st.length){const[x,y]=st.pop(),k=x+','+y;if(inside.has(k)||K.wall.has(k)||x<0||y<0||x>=W||y>=K.H)continue;inside.add(k);st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}K.inside=inside;
+ gShell('📦 Empurra · Fase '+(i+1)+' de '+SOKL.length,`<canvas id="kc"></canvas><p class="sub" id="kmsg" style="text-align:center;min-height:1.4em;margin:6px 0">${i===0?'Ande até a caixa para empurrar. Leve todas até os corações.':'Leve todas as caixas até os corações.'}</p>
+ <div class="kpad"><span></span><button class="btn" data-a="kmv" data-d="0,-1" aria-label="Cima">▲</button><span></span><button class="btn" data-a="kmv" data-d="-1,0" aria-label="Esquerda">◀</button><button class="btn" data-a="kmv" data-d="0,1" aria-label="Baixo">▼</button><button class="btn" data-a="kmv" data-d="1,0" aria-label="Direita">▶</button></div>
+ <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" data-a="kundo">↩ Desfazer</button><button class="btn ghost" data-a="kreset">↻ Recomeçar</button>${i>0?'<button class="btn ghost" data-a="kprev">◀ Fase</button>':''}${i<S.sok.lv?'<button class="btn ghost" data-a="knext">Fase ▶</button>':''}</div>`);
+ const c=$('#kc');let sx=0,sy=0;c.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};c.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;Math.abs(dx)>Math.abs(dy)?sokMove(Math.sign(dx),0):sokMove(0,Math.sign(dy))};
+ sokSize();sokDraw();Object.values(SIMG).forEach(im=>{if(!im.complete)im.onload=()=>{if(K)sokDraw()}})}
+function sokSize(){const c=$('#kc'),mw=Math.min(window.innerWidth-32,420),ts=Math.floor(Math.min(mw/K.W,(window.innerHeight*.48)/K.H)),dpr=window.devicePixelRatio||1;K.ts=ts;c.style.width=ts*K.W+'px';c.style.height=ts*K.H+'px';c.width=ts*K.W*dpr;c.height=ts*K.H*dpr;K.ctx=c.getContext('2d');K.ctx.setTransform(dpr,0,0,dpr,0,0);K.ctx.imageSmoothingEnabled=false}
+function sokImg(n,x,y,s,f){const im=SIMG[n];if(im&&im.complete&&im.naturalWidth)K.ctx.drawImage(im,x,y,s,s);else{K.ctx.fillStyle=f;K.ctx.fillRect(x+2,y+2,s-4,s-4)}}
+function sokDraw(){const ctx=K.ctx,t=K.ts;ctx.clearRect(0,0,t*K.W,t*K.H);
+ for(let y=0;y<K.H;y++)for(let x=0;x<K.W;x++){const k=x+','+y;if(K.inside.has(k)){ctx.fillStyle='#8fc46a';ctx.fillRect(x*t,y*t,t,t);sokImg('floor',x*t,y*t,t,'#8fc46a')}}
+ for(let y=0;y<K.H;y++)for(let x=0;x<K.W;x++){const k=x+','+y;if(K.wall.has(k)&&[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b])=>K.inside.has((x+a)+','+(y+b))))sokImg('wall',x*t,y*t,t,'#3f7a3a');if(K.goal.has(k))sokImg('goal',x*t+t*.12,y*t+t*.12,t*.76,'#ffd166')}
+ for(const k of K.box){const[x,y]=k.split(',').map(Number);if(K.goal.has(k)){ctx.fillStyle='rgba(255,209,102,.55)';ctx.beginPath();ctx.arc(x*t+t/2,y*t+t/2,t*.55,0,7);ctx.fill()}sokImg('box',x*t+t*.04,y*t+t*.04,t*.92,'#a86b3c')}
+ sokImg('player',K.p[0]*t,K.p[1]*t-t*.08,t,'#f39c4a')}
+function sokMove(dx,dy){if(!K||K.won)return;const[x,y]=K.p,n=(x+dx)+','+(y+dy);if(K.wall.has(n))return;let pushed=null;
+ if(K.box.has(n)){const m=(x+2*dx)+','+(y+2*dy);if(K.wall.has(m)||K.box.has(m))return;K.hist.push([K.p,new Set(K.box)]);K.box.delete(n);K.box.add(m);pushed=m}else K.hist.push([K.p,new Set(K.box)]);
+ K.p=[x+dx,y+dy];K.moves++;sokDraw();if([...K.box].every(b=>K.goal.has(b)))sokWin()}
+function sokWin(){K.won=true;const i=K.i;S.sok.lv=Math.max(S.sok.lv,Math.min(i+1,SOKL.length-1));if(i===SOKL.length-1)S.sok.all=true;gSave();
+ const last=i===SOKL.length-1;$('#game .gwrap').insertAdjacentHTML('beforeend',`<div class="gover"><h2>${last?'Você terminou todas as fases! 🏆':SOKMSG[i%SOKMSG.length]}</h2><p>Fase ${i+1} em ${K.moves} ${K.moves===1?'passo':'passos'}.</p>${last?'<p class="sub">Assim como aqui, um passo de cada vez, você chega lá.</p>':''}<button class="btn pri full" data-a="${last?'gclose':'knext'}">${last?'Voltar':'Próxima fase'}</button>${last?'':'<button class="btn ghost full" style="margin-top:10px" data-a="gclose">Voltar</button>'}</div>`)}
+document.addEventListener('keydown',e=>{if(!K||!$('#kc'))return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();sokMove(...d)}});
+window.addEventListener('resize',()=>{if(K&&$('#kc')){sokSize();sokDraw()}});
 
 function applyTheme(){const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'#0b111b':'#12355b'}
 function phrase(){const i=Math.max(0,daysBetween('2026-01-01',dk()))+phrOff;return{m:MOT[i%MOT.length],v:VER[i%VER.length]}}
@@ -350,7 +386,7 @@ function moneyAlert(k){
 function urgeSheet(k){
  const ak=active();if(!(k&&ak.includes(k))){const lu=[...S.urges].sort((x,y)=>y.t-x.t).find(u=>ak.includes(u.k));k=lu?lu.k:ak[0]}if(!k){openSettings();return}
  form={k,int:6,trig:[],res:'resisti',note:''};
- const c=S.contact,v=S.verse?VER[Math.floor(Math.random()*VER.length)]:null;let left=900;
+ const c=S.contact,v=S.verse?VER[Math.floor(Math.random()*VER.length)]:null;let left=900;URGE_END=Date.now()+900000;gPassShown=false;
  openM(`<div class="row" style="justify-content:space-between"><b>Fica comigo 15 minutos</b><button class="x" data-a="close" aria-label="Fechar">×</button></div>
  ${FOTOS.length?`<div class="fam n${FOTOS.length}"><div class="ft">Calma. Respira.<br>Olha isso.</div><div class="fs">${FOTOS.map(f=>`<img src="${f}" alt="">`).join('')}</div><div class="ft" style="margin:12px 0 4px">Não faz isso.<br><span style="color:var(--sun)">Olha o que você está perdendo.</span></div></div>`:`<div class="fam"><div class="ft">Calma. Respira.</div><div class="fs"><img class="px" src="bg/amor-${1+Math.floor(Math.random()*4)}.png" alt="" onerror="this.remove()"></div><div class="ft" style="margin:12px 0 4px">Sempre tem alguém que te ama.<br><span style="color:var(--sun)">Sempre tem alguém torcendo por você.</span></div></div>`}
  ${moneyAlert(k)}
@@ -409,7 +445,7 @@ function musicStart(){try{audio=audio||new Audio();audio.src=TRACKS[tIdx%TRACKS.
 function musicStop(){musicOn=false;try{if(audio){const a=audio;let v=a.volume;const f=setInterval(()=>{v-=.06;if(v<=0){clearInterval(f);a.pause()}else a.volume=v},80)}}catch(e){}updM()}
 function updM(){const b=$('#mbtn');if(b)b.textContent=musicOn?'Parar a música':'♪ Tocar música calma';const t=$('#mtog');if(t){t.classList.toggle('off',!musicOn);t.setAttribute('aria-pressed',musicOn)}}
 function openM(h,lock){$('#ms').innerHTML=h;$('#m').classList.add('on');$('#m').dataset.lock=lock?'1':''}
-function closeM(){if($('#m').dataset.lock)return;$('#m').classList.remove('on');clearInterval(timerI);timerI=null}
+function closeM(){if($('#m').dataset.lock)return;$('#m').classList.remove('on');clearInterval(timerI);timerI=null;URGE_END=0}
 const checked=()=>[...document.querySelectorAll('.vpick input:checked')].map(i=>i.value);
 
 document.addEventListener('click',async e=>{
@@ -426,9 +462,17 @@ document.addEventListener('click',async e=>{
  else if(a==='setpin')pinForm()
  else if(a==='savepin'){const p1=$('#p1').value.trim(),p2=$('#p2').value.trim();if(!/^\d{4,8}$/.test(p1)){$('#pErr').textContent='Use de 4 a 8 números.';return}if(p1!==p2){$('#pErr').textContent='As duas senhas não são iguais.';return}const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);S.pin={salt,hash:await pinHash(p1,salt)};$('#m').dataset.lock='';closeM();save();if(!S.bio&&await bioOK())openM(`<div class="ob"><div class="lbl">Só para você</div><h2>Quer abrir com a digital?</h2><p class="sub">Além da senha, você pode abrir o app com a digital ou o rosto, do mesmo jeito que desbloqueia o celular. E se um dia esquecer a senha, é por aqui que você entra.</p><button class="btn pri full" data-a="bioon2">Usar digital ou rosto</button><button class="btn ghost full" style="margin-top:10px" data-a="pinlater">Só a senha</button><p class="note" id="bioMsg"></p></div>`,true)}
  else if(a==='bioon2'){try{S.bio=await bioCreate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){}$('#m').dataset.lock='';closeM()}catch(err){$('#bioMsg').textContent='Não foi possível ativar agora. Dá para tentar depois em Ajustes.'}}
- else if(a==='game')openGame()
+ else if(a==='game')gMenu()
+ else if(a==='encaixa')openGame()
+ else if(a==='sok')sokOpen()
+ else if(a==='kmv'){const[dx,dy]=b.dataset.d.split(',').map(Number);sokMove(dx,dy)}
+ else if(a==='kundo'){if(K&&!K.won&&K.hist.length){const h=K.hist.pop();K.p=h[0];K.box=h[1];K.moves=Math.max(0,K.moves-1);sokDraw()}}
+ else if(a==='kreset')sokOpen(K?K.i:undefined)
+ else if(a==='knext')sokOpen(K?K.i+1:undefined)
+ else if(a==='kprev')sokOpen(K?K.i-1:undefined)
+ else if(a==='gpassok'){const g=$('#gpass');if(g)g.remove()}
  else if(a==='gclose')closeGame()
- else if(a==='gagain'){closeGame();openGame()}
+ else if(a==='gagain')openGame()
  else if(a==='delf'){FOTOS.splice(+b.dataset.i,1);saveFotos();if($('#fotoStep'))fotoStep();render()}
  else if(a==='lockapp'){if(!S.pin)return;S.locked=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){}if(musicOn)musicStop();closeM();lockScreen()}
  else if(a==='biounlock')bioUnlock()
