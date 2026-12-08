@@ -77,7 +77,7 @@ textarea{min-height:70px;resize:vertical}
 .mon li{flex-wrap:wrap}.mon .mb{flex:1 1 100%;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.mon .mb i{display:block;height:100%;background:var(--sun)}
 .daily{border-top:4px solid var(--sun)}
 .fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.fotos div{position:relative}.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}.fotos .x{position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:30px;min-width:30px;padding:0;font-size:18px;line-height:30px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px}
-.fam{margin:12px 0 4px;text-align:center}.fam .ft{font-size:clamp(22px,6.2vw,28px);font-weight:800;line-height:1.15;margin-bottom:10px}.fam .fs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.fam img{flex:0 0 100%;width:100%;max-height:52vh;object-fit:cover;border-radius:16px;scroll-snap-align:center}.fam.n2 img,.fam.n3 img{flex-basis:86%}
+.fam{margin:12px 0 4px;text-align:center}.fam .ft{font-size:clamp(22px,6.2vw,28px);font-weight:800;line-height:1.15;margin-bottom:10px}.fam .fs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.fam img{flex:0 0 100%;width:100%;max-height:52vh;object-fit:cover;border-radius:16px;scroll-snap-align:center}.fam.n2 img,.fam.n3 img{flex-basis:86%}.fam img.px{image-rendering:pixelated;aspect-ratio:16/9;max-height:none}
 .gear.mus{right:calc(max(5vw,16px) + 104px);min-width:44px;font-size:20px;padding:0 10px}.gear.mus.off{opacity:.6}.gear.lockb{right:calc(max(5vw,16px) + 156px);min-width:44px;padding:0 10px;font-size:17px}
 .pin{font-size:28px;letter-spacing:.4em;text-align:center;width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
 .conq{text-align:center}.conq img{width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;border-radius:16px;display:block;margin:4px 0 14px}.conq .n{font-size:clamp(44px,13vw,60px);font-weight:900;line-height:1;color:var(--sun)}.conq h2{margin:6px 0 8px}.conq p{margin:0 0 10px}
@@ -298,9 +298,9 @@ function render(){
 function moneyAlert(k){
  const go=`<div class="mgo">Segura. Vai para casa agora.</div>${k==='alcool'?'<div class="ms">Se já bebeu, não dirija: chame um Uber, um táxi ou alguém de confiança.</div>':k==='apostas'?'<div class="ms">Feche o app de apostas e deixe o cartão longe hoje.</div>':''}`;
  const gs=S.gastos.filter(g=>g.k===k);
- if(!meta(k).money||!gs.length)return `<div class="money">${FOTOS.length?'':'<div class="mcalm">Calma. Respira fundo.</div>'}${go.replace('class="mgo"','class="mgo" style="border:0;padding:0;margin:0 0 4px"')}</div>`;
+ if(!meta(k).money||!gs.length)return `<div class="money">${go.replace('class="mgo"','class="mgo" style="border:0;padding:0;margin:0 0 4px"')}</div>`;
  const now=new Date(),last=[...gs].sort((a,b)=>a.d<b.d?1:-1)[0],cur=gMonth(now.getFullYear(),now.getMonth(),k),c30=g30(k),ago=daysBetween(last.d,dk());
- return `<div class="money">${FOTOS.length?'':'<div class="mcalm">Calma. Respira fundo.</div>'}<div class="mt">⚠️ Cuidado. Olha quanto isso já te custou</div>
+ return `<div class="money"><div class="mt">⚠️ Cuidado. Olha quanto isso já te custou</div>
  <div class="mbig">${brl(last.v)}</div><div class="ms">na última vez (${ago===0?'hoje':ago===1?'ontem':`há ${ago} dias`})</div>
  <div class="mrow"><div><b>${brl(cur)}</b><span>em ${MES[now.getMonth()]}</span></div>${c30>0?`<div><b>~${brl(c30*12.17)}</b><span>por ano nesse ritmo</span></div>`:''}</div>
  <div class="ms" style="margin-top:8px">Esse dinheiro pode ficar com você e com a sua família hoje.</div>${go}</div>`;
@@ -310,7 +310,7 @@ function urgeSheet(k){
  form={k,int:6,trig:[],res:'resisti',note:''};
  const c=S.contact,v=S.verse?VER[Math.floor(Math.random()*VER.length)]:null;let left=900;
  openM(`<div class="row" style="justify-content:space-between"><b>Fica comigo 15 minutos</b><button class="x" data-a="close" aria-label="Fechar">×</button></div>
- ${FOTOS.length?`<div class="fam n${FOTOS.length}"><div class="ft">Calma. Respira.<br>Olha isso.</div><div class="fs">${FOTOS.map(f=>`<img src="${f}" alt="">`).join('')}</div><div class="ft" style="margin:12px 0 4px">Não faz isso.<br><span style="color:var(--sun)">Olha o que você está perdendo.</span></div></div>`:''}
+ ${FOTOS.length?`<div class="fam n${FOTOS.length}"><div class="ft">Calma. Respira.<br>Olha isso.</div><div class="fs">${FOTOS.map(f=>`<img src="${f}" alt="">`).join('')}</div><div class="ft" style="margin:12px 0 4px">Não faz isso.<br><span style="color:var(--sun)">Olha o que você está perdendo.</span></div></div>`:`<div class="fam"><div class="ft">Calma. Respira.</div><div class="fs"><img class="px" src="bg/amor-${1+Math.floor(Math.random()*4)}.png" alt="" onerror="this.remove()"></div><div class="ft" style="margin:12px 0 4px">Sempre tem alguém que te ama.<br><span style="color:var(--sun)">Sempre tem alguém torcendo por você.</span></div></div>`}
  ${moneyAlert(k)}
  <div class="timer" id="tm">15:00</div>
  <div class="row" style="justify-content:center"><button class="btn ghost" data-a="music" id="mbtn">${musicOn?'Parar a música':'♪ Tocar música calma'}</button></div>
