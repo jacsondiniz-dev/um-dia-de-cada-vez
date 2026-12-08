@@ -63,6 +63,7 @@ h1,h2,h3{text-wrap:balance}
 .bars div{background:light-dark(var(--deep),#5d8fc9);border-radius:4px 4px 0 0;min-height:3px}
 .bars div.over{background:var(--sun)}.bars div.none{background:none;border-bottom:2px dotted var(--line)}
 .bars div.zero{background:var(--ok);min-height:6px}
+.rbtn{margin:0 0 14px;font-weight:800}.rcard{background:var(--soft);border-radius:16px;padding:14px;margin:12px 0}.rt{font-weight:800;margin-bottom:10px}.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.rgrid div{background:var(--card);border-radius:12px;padding:10px 4px}.rgrid b{display:block;font-size:22px}.rgrid span{font-size:12px;color:var(--mute)}.rgrid em{font-style:normal;font-weight:800}.rgrid em.g{color:var(--ok)}.rgrid em.r{color:var(--sunInk)}.rbars{display:flex;gap:6px;align-items:flex-end;height:150px}.rb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}.rb i{display:block;width:100%;max-width:34px;background:light-dark(#9fb6d3,#3e5a80);border-radius:6px 6px 2px 2px}.rb.on i{background:var(--sun)}.rv{font-size:10px;color:var(--mute);margin-bottom:3px;white-space:nowrap}.rl{font-size:11px;color:var(--mute);margin-top:4px}.rh{display:grid;grid-template-columns:110px 1fr 28px;gap:8px;align-items:center;margin:6px 0;font-size:14px}.rhl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rht{height:12px;background:var(--line);border-radius:99px;overflow:hidden}.rht i{display:block;height:100%;background:var(--sun);border-radius:99px}.rh b{text-align:right}
 .vsec{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.vt{font-weight:800;font-size:17px;margin-bottom:6px}.vchip{font-size:13px;font-weight:700;background:var(--soft);border-radius:99px;padding:4px 10px;white-space:nowrap}.vprog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}.vprog i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--sun));border-radius:99px}.vok{background:var(--ok)!important;color:#fff!important;border-color:transparent!important}.vgood{font-weight:800;color:var(--ok);margin:0 0 8px}.vleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mute)}.vleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.vleg .lz{background:var(--ok)}.vleg .lu{background:light-dark(var(--deep),#5d8fc9)}.vleg .lo{background:var(--sun)}.vleg .ln{border:2px dotted var(--line);width:10px;height:10px}
 .blab{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mute);text-align:center;margin-top:3px}
 input[type=text],input[type=tel],input[type=number],input[type=date],textarea,select{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
@@ -295,6 +296,40 @@ function sokWin(){if(!K)return;K.won=true;const i=K.i;S.sok.lv=Math.max(S.sok.lv
 document.addEventListener('keydown',e=>{if(!K||!$('#kc'))return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();sokMove(...d)}});
 window.addEventListener('resize',()=>{if(K&&$('#kc')){sokSize()}});
 
+/* ---------- resumo / relatórios ---------- */
+function wkStart(d){d=new Date(d||Date.now());d.setHours(0,0,0,0);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return d}
+function wkDays(ws){return[...Array(7)].map((_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return dk(d)})}
+function vbars(items,fmt,hi){const mx=Math.max(1,...items.map(i=>i[1]));return`<div class="rbars">${items.map((it,i)=>`<div class="rb${i===hi?' on':''}"><span class="rv">${it[1]?fmt(it[1]):''}</span><i style="height:${Math.max(it[1]?6:2,Math.round(it[1]/mx*100))}%"></i><span class="rl">${it[0]}</span></div>`).join('')}</div>`}
+function hbars(items,fmt){const mx=Math.max(1,...items.map(i=>i[1]));return items.map(it=>`<div class="rh"><span class="rhl">${esc(it[0])}</span><span class="rht"><i style="width:${Math.round(it[1]/mx*100)}%"></i></span><b>${fmt(it[1])}</b></div>`).join('')}
+function weekStats(ws){const days=wkDays(ws),ak=active(),today=dk();
+ let clean=0,checked=0;days.forEach(d=>{if(d>today)return;const vals=ak.map(k=>S.vices[k].days[d]).filter(x=>x!=null);if(vals.length){checked++;if(vals.every(x=>x===0))clean++}});
+ const sp=S.gastos.filter(g=>days.includes(g.d)).reduce((s,g)=>s+(+g.v||0),0);
+ const t0=ws.getTime(),t1=t0+7*864e5,ur=S.urges.filter(u=>u.t>=t0&&u.t<t1),won=ur.filter(u=>u.res==='resisti').length;
+ return{clean,checked,sp,ur:ur.length,won}}
+function reportHtml(){const ws=wkStart(),w=weekStats(ws),lw=new Date(ws);lw.setDate(lw.getDate()-7);const pw=weekStats(lw);
+ const weeks=[...Array(8)].map((_,i)=>{const s=new Date(ws);s.setDate(s.getDate()-7*(7-i));const days=wkDays(s);return[`${s.getDate()}/${s.getMonth()+1}`,S.gastos.filter(g=>days.includes(g.d)).reduce((a,g)=>a+(+g.v||0),0)]});
+ const now=new Date(),months=[...Array(6)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return[MES[d.getMonth()].slice(0,3),gMonth(d.getFullYear(),d.getMonth(),'todos')]});
+ const tc={};S.urges.forEach(u=>(u.trig||[]).forEach(t=>tc[t]=(tc[t]||0)+1));const trig=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ const per=[['Madrugada',0],['Manhã',0],['Tarde',0],['Noite',0]];S.urges.forEach(u=>{const h=new Date(u.t).getHours();per[h<6?0:h<12?1:h<18?2:3][1]++});
+ const cleanW=[...Array(6)].map((_,i)=>{const s=new Date(ws);s.setDate(s.getDate()-7*(5-i));return[`${s.getDate()}/${s.getMonth()+1}`,weekStats(s).clean]});
+ const k0=v=>brl(v).replace(/,00$/,'');const n0=v=>String(v);
+ const diff=pw.sp>0?w.sp-pw.sp:null;
+ return`<h2>📊 Meu resumo</h2>
+ <div class="rcard"><div class="rt">Esta semana</div><div class="rgrid">
+ <div><b>${w.clean}</b><span>${w.clean===1?'dia':'dias'} sem usar</span></div>
+ <div><b>${k0(w.sp)}</b><span>gastos${diff!=null?` <em class="${diff<=0?'g':'r'}">${diff<=0?'▼':'▲'} ${k0(Math.abs(diff))}</em>`:''}</span></div>
+ <div><b>${w.won}/${w.ur}</b><span>vontades vencidas</span></div></div>
+ <p class="note" style="margin:8px 0 0">${w.clean>pw.clean?'Você teve mais dias sem usar do que na semana passada. Isso é vitória! 💛':w.won>0?'Cada vontade vencida conta. Continue assim. 💛':'Um dia de cada vez. Você não está sozinho. 💛'}</p></div>
+ <div class="rcard"><div class="rt">💸 Gastos por semana</div>${vbars(weeks,k0,7)}</div>
+ <div class="rcard"><div class="rt">📅 Gastos por mês</div>${vbars(months,k0,5)}</div>
+ <div class="rcard"><div class="rt">🌱 Dias sem usar por semana</div>${vbars(cleanW,n0,5)}</div>
+ <div class="rcard"><div class="rt">⚡ O que mais desperta a vontade</div>${trig.length?hbars(trig,n0):'<p class="sub">Registre suas vontades (com o gatilho) para ver aqui o que mais te puxa.</p>'}</div>
+ <div class="rcard"><div class="rt">🕐 Horário das vontades</div>${S.urges.length?hbars(per,n0):'<p class="sub">Aparece depois dos primeiros registros de vontade.</p>'}</div>
+ <button class="btn pri full" data-a="close">Fechar</button>`}
+function checkWeekly(){if($('#m').classList.contains('on')||LOCKED)return;const ws=wkStart(),key=dk(ws);if(S.wk===key)return;const lw=new Date(ws);lw.setDate(lw.getDate()-7);const w=weekStats(lw);
+ S.wk=key;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!w.checked&&!w.sp&&!w.ur)return;
+ openM(`<div class="lbl">Sua semana</div><h2>Olha como foi sua semana 💛</h2><div class="rgrid" style="margin:12px 0"><div><b>${w.clean}</b><span>${w.clean===1?'dia':'dias'} sem usar</span></div><div><b>${brl(w.sp).replace(/,00$/,'')}</b><span>gastos</span></div><div><b>${w.won}/${w.ur}</b><span>vontades vencidas</span></div></div><p class="crer s">Eu acredito em você.<br><b>Nova semana, novo começo.</b></p><button class="btn pri full" style="margin-top:12px" data-a="report">Ver gráficos completos</button><button class="btn ghost full" style="margin-top:10px" data-a="close">Fechar</button>`)}
+
 function applyTheme(){const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'#0b111b':'#12355b'}
 function phrase(){const i=Math.max(0,daysBetween('2026-01-01',dk()))+phrOff;return{m:MOT[i%MOT.length],v:VER[i%VER.length]}}
 
@@ -381,6 +416,7 @@ function render(){
  <button class="btn full" style="margin:-4px 0 14px" data-a="game">🧩 Bora jogar um joguinho</button>
  ${ak.length?ak.map(viceCard).join(''):'<section class="card"><p class="sub">Nenhum vício escolhido. Abra Ajustes para escolher.</p></section>'}
  ${gastosCard()}
+ <button class="btn full rbtn" data-a="report">📊 Ver meu resumo e gráficos</button>
  <section class="card"><h2>Registrar uma vontade</h2><p class="sub" style="margin-top:-4px">Anotar ajuda a descobrir quando e por que ela aparece.</p><button class="btn pri" data-a="log">Registrar agora</button></section>
  <section class="card"><h2>Seus padrões</h2>${u.length<3?'<p class="sub">Depois de 3 registros aparecem aqui seus horários e gatilhos de maior risco.</p>':`
   <p><b style="font-size:22px">${res} de ${u.length}</b> <span class="sub">vontades vencidas (${Math.round(res/u.length*100)}%)</span></p>
@@ -413,7 +449,7 @@ function render(){
   <button class="btn" data-a="share">Copiar link do app</button> <span class="note" id="shmsg"></span></section>
  <p class="note" style="text-align:center"><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos de uso</a></p>`;
  if(IN_PLAY){const p=$('#pixbox');if(p)p.remove()}
- setTimeout(checkConq,700);
+ setTimeout(()=>{checkConq();setTimeout(checkWeekly,300)},700);
 }
 
 /* ---------- vontade: alerta + timer ---------- */
@@ -518,6 +554,7 @@ document.addEventListener('click',async e=>{
  else if(a==='gclose')closeGame()
  else if(a==='gagain')openGame()
  else if(a==='delf'){FOTOS.splice(+b.dataset.i,1);saveFotos();if($('#fotoStep'))fotoStep();render()}
+ else if(a==='report')openM(reportHtml())
  else if(a==='lockapp'){if(!S.pin)return;S.locked=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){}if(musicOn)musicStop();closeM();lockScreen()}
  else if(a==='biounlock')bioUnlock()
  else if(a==='bioon'){if(!(await bioOK())){$('#bioMsg').textContent='Este celular não tem digital ou desbloqueio por rosto disponível.';return}try{S.bio=await bioCreate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){}openSettings()}catch(err){$('#bioMsg').textContent='Não foi possível ativar a digital agora.'}}
