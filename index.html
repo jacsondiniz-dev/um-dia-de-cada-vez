@@ -194,11 +194,12 @@ function gLevel(){const t=(S.game&&S.game.lines)||0;return{lv:1+Math.floor(t/10)
 function gNew(){const p=()=>{const s=GSH[Math.floor(Math.random()*GSH.length)];return{s,c:GCOL[Math.floor(Math.random()*GCOL.length)],used:false}};return[p(),p(),p()]}
 function gFits(s,x,y){for(const[a,b]of s){const X=x+a,Y=y+b;if(X<0||Y<0||X>=GN||Y>=GN||G.b[Y][X])return false}return true}
 function gLand(s,x){if(!gFits(s,x,0))return null;let y=0;while(gFits(s,x,y+1))y++;return y}
-function gAny(s){for(let x=0;x<GN;x++)if(gLand(s,x)!=null)return true;return false}
+function gAny(s){for(let y=0;y<GN;y++)for(let x=0;x<GN;x++)if(gFits(s,x,y))return true;return false}
+function gGrav(){let mv=false;for(let x=0;x<GN;x++){let w=GN-1;for(let y=GN-1;y>=0;y--){if(G.b[y][x]){if(w!==y){G.b[w][x]=G.b[y][x];G.b[y][x]=null;GOFF[x+','+w]=(GOFF[x+','+y]||0)+(w-y)*G.cs;delete GOFF[x+','+y];mv=true}w--}}}return mv}
 let GOFF={},GAR=0;function gAnim(){cancelAnimationFrame(GAR);const st=()=>{if(!G||!$('#gc'))return;let any=false;for(const k in GOFF){GOFF[k]*=.72;if(GOFF[k]<.5)delete GOFF[k];else any=true}gDraw();if(any)GAR=requestAnimationFrame(st)};GAR=requestAnimationFrame(st)}
 function openGame(){S.game=S.game||{lines:0,best:0};G={b:[...Array(GN)].map(()=>Array(GN).fill(null)),tray:gNew(),score:0,lines:0,drag:null,flash:'',ft:0};
  gShell('🧩 Encaixa',`<div class="glv"><span id="glv"></span><span class="gbar"><i id="gbar"></i></span><span id="gsc"></span></div>
- <canvas id="gc"></canvas><p class="sub" id="gmsg" style="text-align:center;min-height:1.4em;margin:6px 0 0">Arraste a peça para a coluna e solte: ela cai até embaixo. Complete linhas!</p>`);
+ <canvas id="gc"></canvas><p class="sub" id="gmsg" style="text-align:center;min-height:1.4em;margin:6px 0 0">Encaixe as peças no quadro. Tudo cai para baixo! Complete linhas ou colunas.</p>`);
  gSize();gDraw();gHud();
  const c=$('#gc');c.onpointerdown=gDown;c.onpointermove=gMove;c.onpointerup=gUp;c.onpointercancel=gUp}
 function gSize(){const c=$('#gc'),w=Math.min(window.innerWidth-32,420),dpr=window.devicePixelRatio||1;G.cs=Math.floor(w/GN);G.W=G.cs*GN;G.trayY=G.W+16;G.th=Math.floor(G.cs*2.6);G.H=G.trayY+G.th;c.style.width=G.W+'px';c.style.height=G.H+'px';c.width=G.W*dpr;c.height=G.H*dpr;G.ctx=c.getContext('2d');G.ctx.setTransform(dpr,0,0,dpr,0,0)}
@@ -214,10 +215,10 @@ function gDraw(){const ctx=G.ctx,cs=G.cs,dark=matchMedia('(prefers-color-scheme:
  if(d)for(const[a,b]of d.p.s)gCell(ctx,d.px+a*cs,d.py+b*cs,cs,d.p.c,.95)}
 function gPos(e){const r=$('#gc').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 function gDown(e){const[x,y]=gPos(e);if(y<G.trayY)return;const i=Math.min(2,Math.floor(x/(G.W/3))),p=G.tray[i];if(!p||p.used)return;e.preventDefault();$('#gc').setPointerCapture(e.pointerId);const[pw,ph]=gPieceSize(p.s);G.drag={i,p,ox:pw*G.cs/2,oy:ph*G.cs+G.cs*1.2};gMove(e)}
-function gMove(e){const d=G.drag;if(!d)return;e.preventDefault();const[x,y]=gPos(e);d.px=x-d.ox;d.py=y-d.oy;const gx=Math.round(d.px/G.cs),gy=gLand(d.p.s,gx);d.gx=gy==null?null:gx;d.gy=gy;gDraw()}
-function gUp(){const d=G.drag;if(!d)return;G.drag=null;if(d.gx!=null&&d.gy!=null&&gFits(d.p.s,d.gx,d.gy)){const fromY=Math.max(0,d.py);for(const[a,b]of d.p.s){G.b[d.gy+b][d.gx+a]=d.p.c;GOFF[(d.gx+a)+','+(d.gy+b)]=Math.max(0,(d.gy+b)*G.cs-(fromY+b*G.cs))}d.p.used=true;G.score+=d.p.s.length;gClear();if(G.tray.every(p=>p.used))G.tray=gNew();gAnim();gHud();if(!G.tray.some(p=>!p.used&&gAny(p.s)))setTimeout(gOver,450)}else gDraw()}
-function gClear(){const rows=[],cols=[];for(let y=0;y<GN;y++)if(G.b[y].every(Boolean))rows.push(y);const n=rows.length;if(!n)return;
- {const rc=$('#gc').getBoundingClientRect();rows.forEach(y=>gBurst(rc.left+rc.width/2,rc.top+(y+.5)*G.cs,22));cols.forEach(x=>gBurst(rc.left+(x+.5)*G.cs,rc.top+G.W/2,22))}navigator.vibrate&&navigator.vibrate(25);{const keep=G.b.filter((r,y)=>!rows.includes(y)),drop=[];G.b.forEach((r,y)=>{if(!rows.includes(y)){const below=rows.filter(ry=>ry>y).length;if(below)r.forEach((c,x)=>{if(c)drop.push([x,y+below,below])})}});G.b=[...Array(n)].map(()=>Array(GN).fill(null)).concat(keep);GOFF={};drop.forEach(([x,y,k])=>GOFF[x+','+y]=k*G.cs)}const lv0=gLevel().lv;G.lines+=n;G.score+=n*10*n;S.game.lines+=n;gSave();const lv1=gLevel().lv;
+function gMove(e){const d=G.drag;if(!d)return;e.preventDefault();const[x,y]=gPos(e);d.px=x-d.ox;d.py=y-d.oy;const gx=Math.round(d.px/G.cs),gy=Math.round(d.py/G.cs);d.gx=gx;d.gy=gy;gDraw()}
+function gUp(){const d=G.drag;if(!d)return;G.drag=null;if(d.gx!=null&&d.gy!=null&&gFits(d.p.s,d.gx,d.gy)){for(const[a,b]of d.p.s)G.b[d.gy+b][d.gx+a]=d.p.c;d.p.used=true;G.score+=d.p.s.length;gGrav();for(let k=0;k<6;k++){const before=G.lines;gClear();if(G.lines===before)break;gGrav()}if(G.tray.every(p=>p.used))G.tray=gNew();gAnim();gHud();if(!G.tray.some(p=>!p.used&&gAny(p.s)))setTimeout(gOver,450)}else gDraw()}
+function gClear(){const rows=[],cols=[];for(let y=0;y<GN;y++)if(G.b[y].every(Boolean))rows.push(y);for(let x=0;x<GN;x++)if(G.b.every(r=>r[x]))cols.push(x);const n=rows.length+cols.length;if(!n)return;
+ {const rc=$('#gc').getBoundingClientRect();rows.forEach(y=>gBurst(rc.left+rc.width/2,rc.top+(y+.5)*G.cs,22));cols.forEach(x=>gBurst(rc.left+(x+.5)*G.cs,rc.top+G.W/2,22))}navigator.vibrate&&navigator.vibrate(25);rows.forEach(y=>G.b[y].fill(null));cols.forEach(x=>G.b.forEach(r=>r[x]=null));const lv0=gLevel().lv;G.lines+=n;G.score+=n*10*n;S.game.lines+=n;gSave();const lv1=gLevel().lv;
  const m=$('#gmsg');if(lv1>lv0)gConfetti();if(m)m.innerHTML=lv1>lv0?`<b>🎉 Nível ${lv1}! Você está indo pra frente. 💛</b>`:`<b>${GMSG[Math.floor(Math.random()*GMSG.length)]}</b>${n>1?` ${n} de uma vez!`:''}`}
 function gHud(){const L=gLevel();$('#glv').textContent='Nível '+L.lv;$('#gbar').style.width=(L.pr*100)+'%';$('#gsc').textContent=G.score+' pts'}
 function gOver(){if(!G)return;S.game.best=Math.max(S.game.best||0,G.score);gSave();const L=gLevel();const el=$('#game .gwrap');if(!el)return;
@@ -244,7 +245,7 @@ function gShell(title,body,cls){gMusicOn();let el=$('#game');if(!el){el=document
  el.innerHTML=`<canvas id="gfx"></canvas><div class="gwrap"><div class="ghead"><b>${title}</b><button class="x gx" data-a="gclose" aria-label="Fechar o jogo">×</button></div>${gTimeHtml()}${body}</div>`;gTimeStart();gFxInit()}
 function gMenu(){S.sok=S.sok||{lv:0};gShell('🎮 Bora jogar',`<p class="gsub">Escolha um joguinho. Alguns minutos jogando ajudam a vontade a passar.</p>
  <button class="gpick" data-a="sok"><img src="bg/sok-player.png" alt=""><span><b>Empurra</b><br><span>Empurre as caixas até os corações. ${SOKL.length} fases · você está na ${(S.sok.lv||0)+1}.</span></span></button>
- <button class="gpick g2" data-a="encaixa"><span class="gico">🧩</span><span><b>Encaixa</b><br><span>Solte os blocos, eles caem. Complete linhas.</span></span></button>`,'sky')}
+ <button class="gpick g2" data-a="encaixa"><span class="gico">🧩</span><span><b>Encaixa</b><br><span>Encaixe os blocos, eles caem. Complete linhas.</span></span></button>`,'sky')}
 /* partículas */
 let FX=[],FXRAF=0;
 function gFxInit(){const c=$('#gfx');if(!c)return;const d=window.devicePixelRatio||1;c.width=innerWidth*d;c.height=innerHeight*d;c.getContext('2d').setTransform(d,0,0,d,0,0);cancelAnimationFrame(FXRAF);const loop=()=>{const c=$('#gfx');if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,innerWidth,innerHeight);
