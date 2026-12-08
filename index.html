@@ -63,6 +63,7 @@ h1,h2,h3{text-wrap:balance}
 .bars div{background:light-dark(var(--deep),#5d8fc9);border-radius:4px 4px 0 0;min-height:3px}
 .bars div.over{background:var(--sun)}.bars div.none{background:none;border-bottom:2px dotted var(--line)}
 .bars div.zero{background:var(--ok);min-height:6px}
+.vsec{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.vt{font-weight:800;font-size:17px;margin-bottom:6px}.vchip{font-size:13px;font-weight:700;background:var(--soft);border-radius:99px;padding:4px 10px;white-space:nowrap}.vprog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}.vprog i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--sun));border-radius:99px}.vok{background:var(--ok)!important;color:#fff!important;border-color:transparent!important}.vgood{font-weight:800;color:var(--ok);margin:0 0 8px}.vleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mute)}.vleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.vleg .lz{background:var(--ok)}.vleg .lu{background:light-dark(var(--deep),#5d8fc9)}.vleg .lo{background:var(--sun)}.vleg .ln{border:2px dotted var(--line);width:10px;height:10px}
 .blab{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mute);text-align:center;margin-top:3px}
 input[type=text],input[type=tel],input[type=number],input[type=date],textarea,select{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
 textarea{min-height:70px;resize:vertical}
@@ -321,18 +322,27 @@ function setVices(keys){for(const k of allKeys()){if(keys.includes(k)){S.vices[k
 function viceCard(k){
  const v=S.vices[k],t=dk(),today=v.days[t]??0,rec=t in v.days,ds=daysSince(k);
  const last14=[...Array(14)].map((_,i)=>addDays(i-13)),mx=Math.max(4,v.goal||0,...last14.map(d=>v.days[d]||0));
- const used=Object.values(v.days).some(x=>x>0);
- return `<section class="card"><div class="vhead"><h2>${esc(vName(k))}</h2><span class="lbl">${used?'sem usar há':'desde o início'}</span></div>
+ const used=Object.values(v.days).some(x=>x>0),best=Math.max(v.best||0,ds);
+ const nx=CONQ.find(c=>c[0]>ds),pv=[...CONQ].reverse().find(c=>c[0]<=ds),p0=pv?pv[0]:0,prog=nx?Math.round((ds-p0)/(nx[0]-p0)*100):100;
+ const u1=unit(k,1),un=unit(k,today);
+ return `<section class="card vcard"><div class="vhead"><h2>${esc(vName(k))}</h2>${nx?`<span class="vchip">🏅 Próxima conquista: ${nx[0]} ${nx[0]===1?'dia':'dias'}</span>`:'<span class="vchip">🏆 1 ano!</span>'}</div>
+ <div class="vsec" style="border:0;margin-top:4px;padding-top:0"><div class="vt">🗓️ Dias sem usar</div>
  <div class="big">${ds}<small>${ds===1?'dia':'dias'}</small></div>
- <div class="sub">Recorde: ${Math.max(v.best||0,ds)} dias</div>
- <div class="lbl" style="margin-top:12px">Hoje</div>
- <div class="stepper"><button class="btn" data-a="dminus" data-k="${k}" aria-label="Tirar uma">−</button><div class="big" style="margin:0;font-size:40px">${today}<small>${unit(k,today)}</small></div><button class="btn" data-a="dplus" data-k="${k}" aria-label="Somar uma">+</button></div>
- <div class="sub">${v.goal!=null?`Meta: até ${v.goal} por dia${today>v.goal?' · <b style="color:var(--sunInk)">passou da meta. Tudo bem, amanhã de novo</b>':''}`:'Sem meta diária'}</div>
- ${!rec?`<button class="btn ghost" style="margin-top:8px" data-a="zero" data-k="${k}">Hoje não usei ✓</button>`:''}
+ ${nx?`<div class="vprog"><i style="width:${prog}%"></i></div><div class="sub">Faltam ${nx[0]-ds} ${nx[0]-ds===1?'dia':'dias'} para a próxima conquista · Seu recorde: ${best} ${best===1?'dia':'dias'}</div>`:`<div class="sub">Seu recorde: ${best} dias</div>`}
+ <p class="note" style="margin:4px 0 0">${used?'Conta a partir da última vez que você usou.':'Conta desde que você começou no app.'}</p></div>
+ <div class="vsec"><div class="vt">📝 Check-in de hoje</div>
+ ${!rec?`<p class="sub" style="margin:0 0 10px">Como foi hoje? Marque aqui, todo dia.</p><div class="row" style="flex-wrap:nowrap"><button class="btn vok" data-a="zero" data-k="${k}">✅ Hoje não usei</button><button class="btn" data-a="dplus" data-k="${k}">Usei hoje</button></div>`
+ :today===0?`<p class="vgood">✅ Hoje você não usou. Que orgulho!</p><button class="btn ghost" data-a="dplus" data-k="${k}">Na verdade, usei hoje</button>`
+ :`<p class="sub" style="margin:0 0 8px">Quanto você usou hoje? Toque em <b>+</b> a cada ${esc(u1)}. Errou? Toque em <b>−</b>.</p>
+ <div class="stepper"><button class="btn" data-a="dminus" data-k="${k}" aria-label="Tirar uma">−</button><div class="big" style="margin:0;font-size:40px">${today}<small>${un}</small></div><button class="btn" data-a="dplus" data-k="${k}" aria-label="Somar uma">+</button></div>`}</div>
+ <div class="vsec"><div class="vt">🎯 Meta diária <span class="note">(seu limite por dia)</span></div>
+ ${v.goal!=null?`<p class="sub" style="margin:0 0 8px">Sua meta: no máximo <b>${v.goal}</b> ${unit(k,v.goal)} por dia.${rec?(today>v.goal?' <b style="color:var(--sunInk)">Hoje passou da meta. Tudo bem, amanhã de novo.</b>':' <b style="color:var(--ok)">Hoje você está dentro da meta ✅</b>'):''}</p>`
+ :`<p class="sub" style="margin:0 0 8px">Quer diminuir aos poucos? Coloque o máximo que quer usar por dia. Use 0 para parar de vez.</p>`}
+ <div class="row" style="flex-wrap:nowrap"><input type="number" min="0" inputmode="numeric" id="goal-${k}" style="max-width:110px" value="${v.goal??''}" placeholder="ex.: 2"><button class="btn" data-a="goal" data-k="${k}">${v.goal!=null?'Mudar meta':'Salvar meta'}</button></div></div>
+ <div class="vsec"><div class="vt">📊 Seus últimos 14 dias</div>
  <div class="bars">${last14.map(d=>{const x=v.days[d];if(x==null)return '<div class="none" title="sem registro"></div>';return `<div class="${x===0?'zero':v.goal!=null&&x>v.goal?'over':''}" style="height:${x===0?6:Math.round(x/mx*100)}%" title="${x}"></div>`}).join('')}</div>
  <div class="blab">${last14.map(d=>`<span>${pk(d).getDate()}</span>`).join('')}</div>
- <div class="row" style="margin-top:12px;flex-wrap:nowrap"><input type="number" min="0" inputmode="numeric" id="goal-${k}" style="max-width:110px" value="${v.goal??''}" placeholder="meta"><button class="btn" data-a="goal" data-k="${k}">Salvar meta diária</button></div>
- <p class="note">Verde = dia sem usar · laranja = acima da meta · pontilhado = sem registro.</p></section>`;
+ <div class="vleg"><span><i class="lz"></i>Não usou</span><span><i class="lu"></i>Usou</span>${v.goal!=null?'<span><i class="lo"></i>Passou da meta</span>':''}<span><i class="ln"></i>Sem check-in</span></div></div></section>`;
 }
 function gastosCard(){
  const mv=active().filter(k=>meta(k).money);if(!mv.length)return '';
