@@ -76,6 +76,7 @@ textarea{min-height:70px;resize:vertical}
 .hbar b{text-align:right;font-variant-numeric:tabular-nums}
 .mon li{flex-wrap:wrap}.mon .mb{flex:1 1 100%;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.mon .mb i{display:block;height:100%;background:var(--sun)}
 .daily{border-top:4px solid var(--sun)}
+.crer{text-align:center;font-weight:800;font-size:clamp(19px,5.4vw,23px);line-height:1.35;margin:14px 0 6px}.crer b{color:var(--sun)}.crer.s{font-size:16px;margin:12px 0 0}
 .q{font-size:21px;font-weight:800;line-height:1.25;margin:6px 0 12px}.v{font-style:italic;margin:0 0 10px}
 .danger{border-left:4px solid #d64545}
 .steps{margin:10px 0;padding-left:20px}.steps li{margin:6px 0}
@@ -223,7 +224,7 @@ function render(){
  u.forEach(x=>{const h=new Date(x.t).getHours();per[Object.keys(per)[Math.floor(h/6)]]++});const pmax=Math.max(1,...Object.values(per));
  const ak=active();
  $('#main').innerHTML=`
- <section class="card daily"><div class="lbl">Para hoje</div><p class="q">${esc(ph.m)}</p>${S.verse?`<p class="v">“${esc(ph.v[0])}”<br><span class="sub">${esc(ph.v[1])}</span></p>`:''}<button class="btn ghost" data-a="nextp">Outra frase</button></section>
+ <section class="card daily"><div class="lbl">Para hoje</div><p class="q">${esc(ph.m)}</p>${S.verse?`<p class="v">“${esc(ph.v[0])}”<br><span class="sub">${esc(ph.v[1])}</span></p>`:''}<button class="btn ghost" data-a="nextp">Outra frase</button><p class="crer s">Eu acredito em você. Eu confio em você.<br><b>Você vai conseguir. 💛</b></p></section>
  <button class="btn sun urge" data-a="urge">Tô com vontade / vou cair de novo</button>
  ${ak.length?ak.map(viceCard).join(''):'<section class="card"><p class="sub">Nenhum vício escolhido. Abra Ajustes para escolher.</p></section>'}
  ${gastosCard()}
@@ -270,15 +271,15 @@ function moneyAlert(k){
  <div class="ms" style="margin-top:8px">Esse dinheiro pode ficar com você e com a sua família hoje.</div>${go}</div>`;
 }
 function urgeSheet(k){
- const ak=active();k=k&&ak.includes(k)?k:ak[0];if(!k){openSettings();return}
+ const ak=active();if(!(k&&ak.includes(k))){const lu=[...S.urges].sort((x,y)=>y.t-x.t).find(u=>ak.includes(u.k));k=lu?lu.k:ak[0]}if(!k){openSettings();return}
  form={k,int:6,trig:[],res:'resisti',note:''};
  const c=S.contact,v=S.verse?VER[Math.floor(Math.random()*VER.length)]:null;let left=900;
  openM(`<div class="row" style="justify-content:space-between"><b>Fica comigo 15 minutos</b><button class="x" data-a="close" aria-label="Fechar">×</button></div>
- ${ak.length>1?`<div class="row">${ak.map(x=>`<button class="chip" data-a="ut" data-k="${x}" aria-pressed="${x===k}">${esc(vName(x))}</button>`).join('')}</div>`:''}
  ${moneyAlert(k)}
  <div class="timer" id="tm">15:00</div>
  <div class="row" style="justify-content:center"><button class="btn ghost" data-a="music" id="mbtn">${musicOn?'Parar a música':'♪ Tocar música calma'}</button></div>
  <p class="sub" style="text-align:center">A vontade é uma onda: sobe, chega no pico e passa. Você só precisa vencer ela nos próximos minutos.</p>
+ <p class="crer">Eu acredito em você.<br>Eu confio em você.<br><b>Você vai conseguir.</b></p>
  ${v?`<p class="v" style="text-align:center">“${esc(v[0])}”<br><span class="sub">${esc(v[1])}</span></p>`:''}
  <ol class="steps"><li>Beba um copo de água gelada agora.</li><li>Saia do lugar onde está. Se der, vá para casa ou para fora.</li><li>${k==='porn'?'Deixe o celular em outro cômodo ou longe da cama.':k==='apostas'?'Saia do app de apostas e deixe o cartão longe.':'Coma alguma coisa, mesmo que pouca.'}</li><li>${c.name||c.phone?`Chame ${esc(c.name||'sua pessoa de apoio')}${c.phone?` · <a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}">${esc(c.phone)}</a>`:''}`:'Mande mensagem para alguém de confiança.'}</li><li>Tome um banho ou lave o rosto.</li></ol>
  ${S.reasons.length?`<div class="card" style="background:var(--soft);border:0"><div class="lbl">Lembra por que você começou</div><ul class="steps">${S.reasons.map(r=>`<li><b>${esc(r)}</b></li>`).join('')}</ul></div>`:''}
@@ -292,7 +293,7 @@ function logSheet(){
  <div class="lbl" style="margin-top:12px">Força da vontade: <b id="iv">${form.int}</b>/10</div><input id="fi" type="range" min="1" max="10" value="${form.int}" style="width:100%;min-height:44px;accent-color:var(--deep)">
  <div class="lbl">O que disparou?</div><div class="row">${TRIG.map(g=>`<button class="chip" data-a="fg" data-v="${g}" aria-pressed="${form.trig.includes(g)}">${g}</button>`).join('')}</div>
  <div class="lbl" style="margin-top:12px">Como terminou?</div><div class="row">${[['resisti','Venci a vontade'],['cedi','Acabei cedendo']].map(([v,l])=>`<button class="chip" data-a="fr" data-v="${v}" aria-pressed="${form.res===v}">${l}</button>`).join('')}</div>
- <p class="note">Se cedeu, lembre de somar no cartão de hoje${form.k&&meta(form.k).money?' e anotar o gasto':''}. Recaída faz parte, o que importa é continuar.</p>
+ <p class="note">Se cedeu, lembre de somar no cartão de hoje${form.k&&meta(form.k).money?' e anotar o gasto':''}. Recaída faz parte, o que importa é continuar. Eu acredito em você.</p>
  <textarea id="fn" placeholder="Algo mais? (opcional)">${esc(form.note)}</textarea>
  <button class="btn pri full" style="margin-top:12px" data-a="savelog">Salvar</button>`);
  $('#fi').oninput=e=>{form.int=+e.target.value;$('#iv').textContent=form.int};$('#fn').oninput=e=>form.note=e.target.value;
