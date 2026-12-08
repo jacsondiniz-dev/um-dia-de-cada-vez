@@ -195,6 +195,7 @@ function gNew(){const p=()=>{const s=GSH[Math.floor(Math.random()*GSH.length)];r
 function gFits(s,x,y){for(const[a,b]of s){const X=x+a,Y=y+b;if(X<0||Y<0||X>=GN||Y>=GN||G.b[Y][X])return false}return true}
 function gLand(s,x){if(!gFits(s,x,0))return null;let y=0;while(gFits(s,x,y+1))y++;return y}
 function gAny(s){for(let y=0;y<GN;y++)for(let x=0;x<GN;x++)if(gFits(s,x,y))return true;return false}
+function gGhost(sh,gx,gy){const b=G.b.map(r=>r.slice());for(const[a,c]of sh)b[gy+c][gx+a]='*';const out=[];for(let x=0;x<GN;x++){let w=GN-1;for(let y=GN-1;y>=0;y--){if(b[y][x]){if(b[y][x]==='*')out.push([x,w]);w--}}}return out}
 function gGrav(){let mv=false;for(let x=0;x<GN;x++){let w=GN-1;for(let y=GN-1;y>=0;y--){if(G.b[y][x]){if(w!==y){G.b[w][x]=G.b[y][x];G.b[y][x]=null;GOFF[x+','+w]=(GOFF[x+','+y]||0)+(w-y)*G.cs;delete GOFF[x+','+y];mv=true}w--}}}return mv}
 let GOFF={},GAR=0;function gAnim(){cancelAnimationFrame(GAR);const st=()=>{if(!G||!$('#gc'))return;let any=false;for(const k in GOFF){GOFF[k]*=.72;if(GOFF[k]<.5)delete GOFF[k];else any=true}gDraw();if(any)GAR=requestAnimationFrame(st)};GAR=requestAnimationFrame(st)}
 function openGame(){S.game=S.game||{lines:0,best:0};G={b:[...Array(GN)].map(()=>Array(GN).fill(null)),tray:gNew(),score:0,lines:0,drag:null,flash:'',ft:0};
@@ -210,7 +211,7 @@ function gDraw(){const ctx=G.ctx,cs=G.cs,dark=matchMedia('(prefers-color-scheme:
  ctx.clearRect(0,0,G.W,G.H);ctx.fillStyle=dark?'#1a2638':'#e6ecf4';ctx.beginPath();ctx.roundRect(0,0,G.W,G.W,12);ctx.fill();
  for(let y=0;y<GN;y++)for(let x=0;x<GN;x++){if(!G.b[y][x]){ctx.fillStyle=dark?'#22314a':'#d5deea';ctx.beginPath();ctx.roundRect(x*cs+2,y*cs+2,cs-4,cs-4,4);ctx.fill()}}
  for(let y=0;y<GN;y++)for(let x=0;x<GN;x++)if(G.b[y][x])gCell(ctx,x*cs,y*cs-(GOFF[x+','+y]||0),cs,G.b[y][x]);
- const d=G.drag;if(d&&d.gx!=null&&d.gy!=null&&gFits(d.p.s,d.gx,d.gy))for(const[a,b]of d.p.s)gCell(ctx,(d.gx+a)*cs,(d.gy+b)*cs,cs,d.p.c,.45);
+ const d=G.drag;if(d&&d.gx!=null&&d.gy!=null&&gFits(d.p.s,d.gx,d.gy)){for(const[a,b]of d.p.s){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect((d.gx+a)*cs+3,(d.gy+b)*cs+3,cs-6,cs-6);ctx.setLineDash([])}for(const[x,y]of gGhost(d.p.s,d.gx,d.gy))gCell(ctx,x*cs,y*cs,cs,d.p.c,.5)}
  G.tray.forEach((p,i)=>{if(p.used||(d&&d.i===i))return;const sl=gTraySlot(i),ts=Math.min(cs*.55,(sl.w-12)/5),[pw,ph]=gPieceSize(p.s),ox=sl.x+(sl.w-pw*ts)/2,oy=sl.y+(sl.h-ph*ts)/2,ok=gAny(p.s);for(const[a,b]of p.s)gCell(ctx,ox+a*ts,oy+b*ts,ts,ok?p.c:'#8a94a6',ok?1:.5)});
  if(d)for(const[a,b]of d.p.s)gCell(ctx,d.px+a*cs,d.py+b*cs,cs,d.p.c,.95)}
 function gPos(e){const r=$('#gc').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
