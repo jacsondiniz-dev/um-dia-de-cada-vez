@@ -251,7 +251,7 @@ function render(){
   <p>O app é e vai continuar <b>gratuito, sem anúncios e sem coletar seus dados</b>. Se você puder me ajudar com a manutenção, com qualquer valor, eu agradeço de coração. Se não puder, tudo bem: use à vontade, ele é seu também.</p>
   <p style="font-weight:800;font-size:18px;line-height:1.35;margin:14px 0 4px">Eu tenho muita fé em você, meu irmão. Que você vença isso que está passando. Eu tenho muita fé em você.</p>
   <p class="sub" style="font-style:italic">Um dia de cada vez. Estamos juntos nessa.</p>
-  <div class="card" id="pixbox" style="background:var(--soft);border:0;padding:14px"><div class="lbl">Apoio por Pix</div><p class="sub" style="margin:4px 0 0">Em breve.</p></div>
+  <div class="card" id="pixbox" style="background:var(--soft);border:0;padding:14px"><div class="lbl">Apoio por Pix (CNPJ)</div><p style="margin:4px 0 6px;font-weight:700;font-size:18px;user-select:all">59.816.791/0001-75</p><button class="btn" data-a="copypix" type="button">Copiar chave Pix</button><p class="sub" style="margin:6px 0 0">Qualquer valor ajuda. Obrigado de coração.</p></div>
   <p class="sub" style="margin-top:12px">Outra forma de ajudar, que não custa nada: mande o app para alguém que esteja precisando.</p>
   <button class="btn" data-a="share">Copiar link do app</button> <span class="note" id="shmsg"></span></section>
  <p class="note" style="text-align:center"><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos de uso</a></p>`;
@@ -360,6 +360,7 @@ document.addEventListener('click',async e=>{
  else if(a==='delr'){S.reasons.splice(+b.dataset.i,1);save()}
  else if(a==='contact'){S.contact={name:$('#cn').value.trim().slice(0,60),phone:$('#cp').value.trim().slice(0,30)};save()}
  else if(a==='share'){try{await navigator.clipboard.writeText(APPURL);$('#shmsg').textContent='Link copiado.'}catch(err){$('#shmsg').textContent=APPURL}}
+ else if(a==='copypix'){try{await navigator.clipboard.writeText('59816791000175');b.textContent='Chave copiada'}catch(err){b.textContent='Copie o número acima'}}
  else if(a==='copy'){try{await navigator.clipboard.writeText(JSON.stringify(S));$('#bmsg').textContent='Backup copiado. Cole num lugar seguro.'}catch(err){$('#bmsg').textContent='Não consegui copiar aqui.'}}
  else if(a==='restore')openM(`<b>Restaurar backup</b><textarea id="rb" placeholder="Cole aqui o backup" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-a="dorestore">Restaurar</button><button class="btn ghost" data-a="close">Cancelar</button></div>`);
  else if(a==='dorestore'){try{const v=JSON.parse($('#rb').value);S=Object.assign({},DEF,v);closeM();save()}catch(err){$('#rb').style.borderColor='#d64545'}}
