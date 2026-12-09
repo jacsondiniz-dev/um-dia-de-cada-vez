@@ -540,7 +540,7 @@ function openSettings(){
  <label class="row" style="margin:0 0 14px;flex-wrap:nowrap"><input type="checkbox" id="musa" ${S.music?'checked':''} style="width:22px;height:22px;accent-color:var(--deep)"> <span>Tocar música calma ao abrir o app</span></label>
  <div class="lbl">Aparência</div><div class="row" style="margin:6px 0 14px">${[['auto','Automático'],['light','Claro'],['dark','Modo noturno']].map(([t,n])=>`<button class="chip" data-a="theme" data-v="${t}" aria-pressed="${(S.theme||'auto')===t}">${n}</button>`).join('')}</div>
  <button class="btn pri full" data-a="saveset">Salvar ajustes</button>
- <div class="lbl" style="margin-top:18px">Backup</div><p class="sub" style="margin:2px 0 8px">Seus dados ficam só neste celular. Copie o backup e guarde num lugar seguro, como suas notas.</p>
+ <div class="lbl" style="margin-top:18px">Backup</div><p class="sub" style="margin:2px 0 8px">Seus dados ficam só neste celular. Copie o backup e guarde num lugar seguro, como suas notas. O backup leva seus registros, gastos e pessoas de apoio. <b>As fotos não vão junto</b>: num celular novo, é só colocá-las de novo.</p>
  <div class="row"><button class="btn" data-a="copy">Copiar backup</button><button class="btn ghost" data-a="restore">Restaurar</button></div><p class="note" id="bmsg"></p>
  <div class="lbl" style="margin-top:18px">Privacidade</div><p class="sub" style="margin:2px 0 8px">Este app não tem cadastro, não usa anúncios e não envia seus dados para nenhum servidor. Tudo fica guardado só no seu aparelho.</p>
  <button class="btn ghost" style="color:#d64545" data-a="wipe">Apagar todos os meus dados</button>`);
