@@ -358,6 +358,18 @@ function apoioForm(from){openM(`<div class="ob"><div class="lbl">Pessoas de apoi
 function apListHtml(){return apoios().map((a,i)=>`<div class="apitem"><span>📞 <b>${esc(a.nome)}</b><br><span class="note">${esc(a.tel)}</span></span><button class="btn ghost" data-a="apdel" data-i="${i}" aria-label="Remover ${esc(a.nome)}">Remover</button></div>`).join('')}
 function apAddHtml(from){return `<div class="apadd"><input class="apn" type="text" maxlength="30" placeholder="Nome (ex.: Fran, Pai, João)"><input class="apt" type="tel" inputmode="tel" maxlength="20" placeholder="Telefone com DDD"><p class="note apErr"></p><button class="btn pri full" data-a="apadd" data-from="${from||''}">+ Adicionar pessoa</button></div>`}
 let slideI=null;function slideStart(){clearInterval(slideI);let i=0;slideI=setInterval(()=>{const el=$('#slide');if(!el){clearInterval(slideI);return}const im=el.querySelectorAll('img');if(im.length<2)return;im[i].classList.remove('on');i=(i+1)%im.length;im[i].classList.add('on')},4500)}
+/* ---------- apoios pela Google Play (Play Billing via Digital Goods API) ---------- */
+const PB='https://play.google.com/billing',SKUS=['apoio_5','apoio_10','apoio_20'];let DGS=null,SKD=[];
+async function billingInit(){if(!IN_PLAY||!('getDigitalGoodsService' in window))return;try{DGS=await window.getDigitalGoodsService(PB);if(!DGS)return;
+ try{const pend=await DGS.listPurchases();for(const p of pend||[])try{await DGS.consume(p.purchaseToken)}catch(e){}}catch(e){}
+ SKD=(await DGS.getDetails(SKUS)||[]).sort((a,b)=>SKUS.indexOf(a.itemId)-SKUS.indexOf(b.itemId));playboxFill()}catch(e){DGS=null}}
+function skPrice(d){try{return new Intl.NumberFormat('pt-BR',{style:'currency',currency:d.price.currency}).format(+d.price.value)}catch(e){return d.price&&d.price.value?('R$ '+d.price.value):''}}
+function playboxFill(){const el=$('#playbox');if(!el)return;if(!DGS||!SKD.length){el.innerHTML='';return}
+ el.innerHTML=`<div class="card" style="background:var(--soft);border:0;padding:14px"><div class="lbl">Apoiar pelo Google Play</div><p class="sub" style="margin:4px 0 10px">Qualquer apoio ajuda a manter o app gratuito e sem anúncios. O pagamento é feito pelo próprio Google Play, com segurança.</p><div class="row">${SKD.map(d=>`<button class="btn pri" data-a="apoiar" data-sku="${esc(d.itemId)}">💛 ${esc(skPrice(d))}</button>`).join('')}</div><p class="note" id="pbmsg"></p></div>`}
+async function apoiar(sku){const m=$('#pbmsg');try{const req=new PaymentRequest([{supportedMethods:PB,data:{sku}}],{total:{label:'Total',amount:{currency:'BRL',value:'0'}}});
+ const res=await req.show();const tok=res.details&&res.details.purchaseToken;if(tok){try{await DGS.consume(tok)}catch(e){}}try{await res.complete('success')}catch(e){}
+ celebrate();openM(`<div class="conq"><img src="bg/vit-13.png" alt=""><h2>Muito obrigado! 💛</h2><p>Seu apoio ajuda a manter o app gratuito para quem precisa. Que Deus te abençoe.</p><p class="crer s">Um dia de cada vez.<br><b>Estamos juntos nessa.</b></p><button class="btn pri full" data-a="close">De nada 💛</button></div>`)}
+ catch(e){if(m)m.textContent=e&&e.name==='AbortError'?'':'Não foi possível concluir agora. Tente de novo mais tarde.'}}
 function applyTheme(){const t=S.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'#0b111b':'#12355b'}
 function phrase(){const i=Math.max(0,daysBetween('2026-01-01',dk()))+phrOff;return{m:MOT[i%MOT.length],v:VER[i%VER.length]}}
 
@@ -470,11 +482,12 @@ function render(){
   <p>O app é e vai continuar <b>gratuito, sem anúncios e sem coletar seus dados</b>. Se você puder me ajudar com a manutenção, com qualquer valor, eu agradeço de coração. Se não puder, tudo bem: use à vontade, ele é seu também.</p>
   <p style="font-weight:800;font-size:18px;line-height:1.35;margin:14px 0 4px">Eu tenho muita fé em você, meu irmão, minha irmã. Que você vença isso que está passando.</p>
   <p class="sub" style="font-style:italic">Um dia de cada vez. Estamos juntos nessa.</p>
-  <div class="card" id="pixbox" style="background:var(--soft);border:0;padding:14px"><div class="lbl">Apoio por Pix (CNPJ)</div><p style="margin:4px 0 6px;font-weight:700;font-size:18px;user-select:all">59.816.791/0001-75</p><button class="btn" data-a="copypix" type="button">Copiar chave Pix</button><p class="sub" style="margin:6px 0 0">Qualquer valor ajuda. Obrigado de coração.</p></div>
+  <div id="playbox"></div><div class="card" id="pixbox" style="background:var(--soft);border:0;padding:14px"><div class="lbl">Apoio por Pix (CNPJ)</div><p style="margin:4px 0 6px;font-weight:700;font-size:18px;user-select:all">59.816.791/0001-75</p><button class="btn" data-a="copypix" type="button">Copiar chave Pix</button><p class="sub" style="margin:6px 0 0">Qualquer valor ajuda. Obrigado de coração.</p></div>
   <p class="sub" style="margin-top:12px">Outra forma de ajudar, que não custa nada: mande o app para alguém que esteja precisando.</p>
   <button class="btn" data-a="share">Copiar link do app</button> <span class="note" id="shmsg"></span></section>
  <p class="note" style="text-align:center"><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos de uso</a></p>`;
  if(IN_PLAY){const p=$('#pixbox');if(p)p.remove()}
+ playboxFill();
  setTimeout(()=>{checkConq();setTimeout(checkWeekly,300)},700);
 }
 
@@ -587,6 +600,7 @@ document.addEventListener('click',async e=>{
  else if(a==='goaloff'){S.vices[b.dataset.k].goal=null;save()}
  else if(a==='apadd'){const box=b.closest('.apadd'),n=box.querySelector('.apn').value.trim(),t=box.querySelector('.apt').value.trim();if(telDigits(t).length<8){box.querySelector('.apErr').textContent='Coloque o telefone com DDD.';return}if(apoios().length>=3)return;S.apoios.push({nome:n||'Meu apoio',tel:t});save();if($('#m').classList.contains('on'))apoioForm(b.dataset.from)}
  else if(a==='apdel'){apoios().splice(+b.dataset.i,1);save();if($('#m').classList.contains('on')&&$('#m .apadd,#m .apitem'))apoioForm()}
+ else if(a==='apoiar')apoiar(b.dataset.sku)
  else if(a==='lockapp'){if(!S.pin)return;S.locked=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){}if(musicOn)musicStop();closeM();lockScreen()}
  else if(a==='biounlock')bioUnlock()
  else if(a==='bioon'){if(!(await bioOK())){$('#bioMsg').textContent='Este celular não tem digital ou desbloqueio por rosto disponível.';return}try{S.bio=await bioCreate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){}openSettings()}catch(err){$('#bioMsg').textContent='Não foi possível ativar a digital agora.'}}
@@ -633,7 +647,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='fotoIn')return;co
  for(const f of fs){const d=await fotoLoad(f);if(!d){bad++;continue}FOTOS.push(d);if(!saveFotos()){FOTOS.pop();full=true;break}}
  if($('#fotoStep'))fotoStep();render();const m=$('#fmsg');if(m)m.textContent=full?'O espaço do celular para fotos acabou. Tire alguma para colocar outra.':bad?'Alguma foto não abriu. Tente outra.':''});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pinIn'){document.querySelector('[data-a=unlock]').click();return}if(e.key==='Escape')closeM();if(e.key==='Enter'&&e.target.id==='newr')document.querySelector('[data-a=addr]').click()});
-applyTheme();pickScene();if(S.pin&&S.locked)lockScreen();else{render();if(!S.onboard)onboarding(1)}updM();
+applyTheme();pickScene();billingInit();if(S.pin&&S.locked)lockScreen();else{render();if(!S.onboard)onboarding(1)}updM();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
